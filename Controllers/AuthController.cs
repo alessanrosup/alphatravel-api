@@ -26,12 +26,17 @@ namespace TravelBoast.API.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] UserDto request)
         {
-            if (await _context.Users.AnyAsync(u => u.Username == request.Username))
+            if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
+                return BadRequest(new { message = "Utilizador e palavra-passe são obrigatórios." });
+
+            var usernameNormalizado = request.Username.Trim();
+
+            if (await _context.Users.AnyAsync(u => u.Username == usernameNormalizado))
                 return BadRequest(new { message = "Este utilizador já existe." });
 
             var user = new User
             {
-                Username = request.Username,
+                Username = usernameNormalizado,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password)
             };
 
@@ -42,19 +47,26 @@ namespace TravelBoast.API.Controllers
         }
 
         [HttpPost("login")]
-public async Task<IActionResult> Login([FromBody] UserDto request)
-{
-    var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == request.Username);
-    if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
-        return Unauthorized(new { message = "Utilizador ou palavra-passe inválidos." });
+        public async Task<IActionResult> Login([FromBody] UserDto request)
+        {
+            var usernameNormalizado = request.Username.Trim();
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == usernameNormalizado);
 
-    var token = CriarTokenJwt(user);
-    return Ok(new { token });
-}
+            if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+                return Unauthorized(new { message = "Utilizador ou palavra-passe inválidos." });
+
+            var token = CriarTokenJwt(user);
+            return Ok(new { token });
+        }
 
         private string CriarTokenJwt(User user)
         {
-            var jwtKey = _configuration["Jwt:Key"] ?? "ChavePadraoSuperSegura123DeTamanhoSeguroParaHmacSha256";
+            var jwtKey = _configuration["Jwt:Key"]
+                ?? throw new InvalidOperationException("A configuração 'Jwt:Key' não foi encontrada.");
+
+            var issuer = _configuration["Jwt:Issuer"] ?? "AlphaTravel.API";
+            var audience = _configuration["Jwt:Audience"] ?? "AlphaTravel.Client";
+
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
@@ -65,10 +77,10 @@ public async Task<IActionResult> Login([FromBody] UserDto request)
             };
 
             var token = new JwtSecurityToken(
-                issuer: _configuration["Jwt:Issuer"] ?? "AlphaTravelAPI",
-                audience: _configuration["Jwt:Audience"] ?? "AlphaTravelClient",
+                issuer: issuer,
+                audience: audience,
                 claims: claims,
-                expires: DateTime.Now.AddDays(1),
+                expires: DateTime.UtcNow.AddDays(1),
                 signingCredentials: creds
             );
 

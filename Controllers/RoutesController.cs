@@ -60,9 +60,9 @@ namespace TravelBoast.API.Controllers
 
                 return Ok(new { message = "Rota salva com sucesso!", id = rota.Id });
             }
-            catch (System.Exception ex)
+            catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erro ao salvar no banco SQLite.", detalhe = ex.Message });
+                return StatusCode(500, new { message = "Erro ao salvar rota no PostgreSQL.", detalhe = ex.Message });
             }
         }
 
@@ -102,9 +102,9 @@ namespace TravelBoast.API.Controllers
                     nomeRota = rota.NomeRota
                 });
             }
-            catch (System.Exception ex)
+            catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erro ao atualizar rota no banco SQLite.", detalhe = ex.Message });
+                return StatusCode(500, new { message = "Erro ao atualizar rota no PostgreSQL.", detalhe = ex.Message });
             }
         }
 
@@ -130,9 +130,9 @@ namespace TravelBoast.API.Controllers
 
                 return Ok(new { message = "Rota excluída com sucesso!", id });
             }
-            catch (System.Exception ex)
+            catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erro ao excluir rota no banco SQLite.", detalhe = ex.Message });
+                return StatusCode(500, new { message = "Erro ao excluir rota no PostgreSQL.", detalhe = ex.Message });
             }
         }
 
@@ -154,9 +154,9 @@ namespace TravelBoast.API.Controllers
 
                 return Ok(rotas);
             }
-            catch (System.Exception ex)
+            catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erro ao buscar rotas.", detalhe = ex.Message });
+                return StatusCode(500, new { message = "Erro ao buscar rotas no PostgreSQL.", detalhe = ex.Message });
             }
         }
 
@@ -179,9 +179,9 @@ namespace TravelBoast.API.Controllers
 
                 return Ok(rota);
             }
-            catch (System.Exception ex)
+            catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Erro ao carregar rota no banco SQLite.", detalhe = ex.Message });
+                return StatusCode(500, new { message = "Erro ao carregar rota no PostgreSQL.", detalhe = ex.Message });
             }
         }
     }

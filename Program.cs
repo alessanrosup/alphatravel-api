@@ -83,5 +83,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGet("/", () => Results.Ok(new { status = "ok", service = "TravelBoast.API" }));
 
 app.Run();
