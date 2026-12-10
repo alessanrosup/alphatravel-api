@@ -1,0 +1,387 @@
+* { 
+    box-sizing: border-box; 
+}
+
+html, body { 
+    margin: 0; 
+    padding: 0; 
+    height: 100%; 
+    width: 100%; 
+    overflow: hidden; 
+}
+
+body { 
+    display: flex; 
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif; 
+    position: relative;
+    background-color: #f8fafc;
+}
+
+#sidebar { 
+    width: 340px; 
+    height: 100vh;
+    background: #ffffff; 
+    padding: 24px 20px; 
+    box-shadow: 4px 0 25px rgba(0, 0, 0, 0.08); 
+    z-index: 1000; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 16px;
+    overflow-y: auto; 
+    flex-shrink: 0;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    border-right: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+#sidebar.collapsed {
+    transform: translateX(-100%);
+    margin-left: -340px;
+}
+
+#sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+#sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+#sidebar::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 10px;
+}
+#sidebar::-webkit-scrollbar-thumb:hover {
+    background: #cbd5e1;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.sidebar-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.sidebar-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.info-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #1e40af;
+    line-height: 1.4;
+}
+
+button, .btn-custom { 
+    width: 100%; 
+    padding: 10px 14px; 
+    border: none; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: all 0.2s ease; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+button:hover, .btn-custom:hover { 
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+button:active, .btn-custom:active {
+    transform: translateY(0);
+}
+
+.btn-primary { background-color: #2563eb; color: white; }
+.btn-primary:hover { background-color: #1d4ed8; }
+
+.btn-secondary { background-color: #64748b; color: white; }
+.btn-secondary:hover { background-color: #475569; }
+
+.btn-success { background-color: #10b981; color: white; }
+.btn-success:hover { background-color: #059669; }
+
+.btn-warning { background-color: #f59e0b; color: white; }
+.btn-warning:hover { background-color: #d97706; }
+
+.btn-danger { background-color: #ef4444; color: white; }
+.btn-danger:hover { background-color: #dc2626; }
+
+.btn-outline { 
+    background-color: transparent; 
+    border: 1px solid #cbd5e1; 
+    color: #334155; 
+}
+.btn-outline:hover { 
+    background-color: #f1f5f9; 
+    border-color: #94a3b8; 
+}
+
+select, input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    font-size: 13px;
+    color: #1e293b;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+select:focus, input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#statusModo {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+#btnAbrirSidebar {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 1002;
+    width: auto !important;
+    padding: 10px 16px !important;
+    background: #2563eb !important;
+    color: white !important;
+    border-radius: 30px !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35) !important;
+}
+
+#map { 
+    flex-grow: 1; 
+    position: relative;
+    height: 100vh; 
+    width: 100%;
+    cursor: crosshair !important;
+}
+
+.mapboxgl-canvas {
+    cursor: crosshair !important;
+}
+
+.bus-icon-container {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+}
+
+.bus-icon-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    filter: drop-shadow(3px 5px 6px rgba(0,0,0,0.45));
+}
+
+.pingo-ida {
+    background-color: #007bff;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0,0,0,0.4);
+    cursor: grab;
+}
+
+.pingo-volta {
+    background-color: #ff9800;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0,0,0,0.4);
+    cursor: grab;
+}
+
+.pingo-ida:active, .pingo-volta:active {
+    cursor: grabbing;
+}
+
+.pingo-primeiro {
+    border: 3px solid #111 !important;
+    box-shadow: 0 0 0 3px #ffffff, 0 0 8px rgba(0,0,0,0.6) !important;
+    transform: scale(1.25);
+    z-index: 10;
+}
+
+.veiculo-3d-travelboast {
+    width: 64px;
+    height: 64px;
+    background-image: url('autocarro-alpha-3d.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    /* Sombra projetada realista e profundidade */
+    filter: drop-shadow(4px 10px 6px rgba(0, 0, 0, 0.4));
+    transform-origin: center center;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* Modal de Carregar Rotas: compacto, rolável e com ações por linha */
+#modalCarregar {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+#modalCarregar .modal-conteudo,
+#modalCarregar > div {
+    width: 100%;
+    max-width: 500px;
+    max-height: 76vh;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+}
+
+#listaRotasCarregar,
+.lista-rotas-modal {
+    overflow-y: auto;
+    max-height: 52vh;
+    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#listaRotasCarregar::-webkit-scrollbar,
+.lista-rotas-modal::-webkit-scrollbar {
+    width: 6px;
+}
+
+#listaRotasCarregar::-webkit-scrollbar-thumb,
+.lista-rotas-modal::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.item-rota-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 13px;
+}
+
+.item-rota-nome {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.item-rota-acoes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.btn-rota-carregar {
+    width: auto;
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.btn-rota-carregar:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-rota-excluir {
+    width: auto;
+    padding: 5px 9px;
+    font-size: 12px;
+    border-radius: 6px;
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.btn-rota-excluir:hover {
+    background-color: #fee2e2;
+}
+
+.login-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 380px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
