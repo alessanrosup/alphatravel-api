@@ -89,6 +89,41 @@
       cursor: not-allowed;
     }
 
+    .btn-secundario {
+      width: 100%;
+      padding: 10px;
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-secundario:hover:not(:disabled) {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+
+    .troca-tela {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .troca-tela a {
+      color: #dc2626;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .troca-tela a:hover {
+      text-decoration: underline;
+    }
+
     .msg-erro {
       margin-top: 14px;
       padding: 10px 12px;
@@ -99,27 +134,68 @@
       font-size: 13px;
       display: none;
     }
+
+    .msg-sucesso {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      font-size: 13px;
+      display: none;
+    }
   </style>
 </head>
 <body>
   <main class="login-card">
-    <h1>AlphaTravel</h1>
-    <p class="subtitle">Acesse sua conta para gerenciar suas rotas.</p>
+    <!-- TELA DE LOGIN -->
+    <div id="boxLogin">
+      <h1>AlphaTravel</h1>
+      <p class="subtitle">Acesse sua conta para gerenciar suas rotas.</p>
 
-    <form id="formLogin">
-      <div class="form-group">
-        <label for="usuario">Usuário ou E-mail</label>
-        <input id="usuario" name="usuario" type="text" autocomplete="username" required />
-      </div>
+      <form id="formLogin">
+        <div class="form-group">
+          <label for="usuario">Usuário ou E-mail</label>
+          <input id="usuario" name="usuario" type="text" autocomplete="username" required />
+        </div>
 
-      <div class="form-group">
-        <label for="senha">Senha</label>
-        <input id="senha" name="senha" type="password" autocomplete="current-password" required />
-      </div>
+        <div class="form-group">
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required />
+        </div>
 
-      <button id="btnEntrar" class="btn-login" type="submit">Entrar</button>
-      <div id="msgErro" class="msg-erro" role="alert"></div>
-    </form>
+        <button id="btnEntrar" class="btn-login" type="submit">Entrar</button>
+        <div id="msgErro" class="msg-erro" role="alert"></div>
+        <div id="msgSucesso" class="msg-sucesso" role="status"></div>
+      </form>
+
+      <p class="troca-tela">
+        Ainda não tem conta? <a href="#" id="linkIrRegistro">Criar conta</a>
+      </p>
+    </div>
+
+    <!-- TELA DE REGISTRO -->
+    <div id="boxRegistro" style="display: none;">
+      <h1>Criar Conta</h1>
+      <p class="subtitle">Cadastre um novo acesso para o AlphaTravel.</p>
+
+      <form id="formRegistro">
+        <div class="form-group">
+          <label for="regUsuario">Usuário</label>
+          <input id="regUsuario" name="regUsuario" type="text" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regSenha">Senha</label>
+          <input id="regSenha" name="regSenha" type="password" autocomplete="new-password" required />
+        </div>
+
+        <button id="btnCadastrar" class="btn-login" type="submit">Cadastrar</button>
+        <button id="btnVoltarLogin" class="btn-secundario" type="button">Voltar para o login</button>
+        <div id="msgErroRegistro" class="msg-erro" role="alert"></div>
+      </form>
+    </div>
   </main>
 
   <script src="login.js"></script>
