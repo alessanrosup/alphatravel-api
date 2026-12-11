@@ -10,6 +10,45 @@ const ROUTES_API_URL = `${API_BASE_URL}/api/routes`;
 const TOKEN_STORAGE_KEY = 'token_travelboast';
 const RASCUNHO_STORAGE_KEY = 'alphatravel_rascunho_v1';
 
+// ==========================================
+// CONFIGURAÇÃO DE ZOOM AUTOMATIZADO
+// Modos: 'dinamico' | 'perto' | 'panoramico'
+// ==========================================
+const CONFIG_ZOOM_AUTO = {
+    modo: 'dinamico',
+    zoomBase: 16.6,
+    pitchBase: 56,
+    zoomMin: 14.8,
+    zoomMax: 18.0,
+    suavizacao: 0.08,
+    perfis: {
+        dinamico: {
+            destaque: { zoom: 17.55, pitch: 62 },
+            curvaForte: { zoom: 17.15, pitch: 60 },
+            curvaLeve: { zoom: 16.8, pitch: 58 },
+            reta: { zoom: 16.35, pitch: 54 },
+            trechoLongoKm: 12,
+            ajusteLongo: -0.55
+        },
+        perto: {
+            destaque: { zoom: 17.9, pitch: 64 },
+            curvaForte: { zoom: 17.6, pitch: 62 },
+            curvaLeve: { zoom: 17.35, pitch: 60 },
+            reta: { zoom: 17.1, pitch: 58 },
+            trechoLongoKm: 20,
+            ajusteLongo: -0.25
+        },
+        panoramico: {
+            destaque: { zoom: 16.4, pitch: 55 },
+            curvaForte: { zoom: 15.95, pitch: 52 },
+            curvaLeve: { zoom: 15.65, pitch: 50 },
+            reta: { zoom: 15.3, pitch: 47 },
+            trechoLongoKm: 8,
+            ajusteLongo: -0.45
+        }
+    }
+};
+
 let map;
 let pontosIda = [];
 let pontosVolta = [];
@@ -790,23 +829,29 @@ $(document).on('change', '#inputCarregarPc', async function(e) {
 // ==========================================
 // CÂMARA CINEMATOGRÁFICA & DESENHO CANVAS
 // ==========================================
-function calcularCameraCinematografica(coordCurrent, bearing, bearingFuturo, menorDistDestaque) {
+function calcularCameraCinematografica(coordCurrent, bearing, bearingFuturo, menorDistDestaque, contexto = {}) {
     let diffAngulo = Math.abs(bearingFuturo - bearing);
     if (diffAngulo > 180) diffAngulo = 360 - diffAngulo;
 
-    let zoomAlvo = 16.8;
-    let pitchAlvo = 58;
+    const perfil = CONFIG_ZOOM_AUTO.perfis[CONFIG_ZOOM_AUTO.modo] || CONFIG_ZOOM_AUTO.perfis.dinamico;
+    let alvo = perfil.reta;
 
     if (menorDistDestaque <= 0.06) {
-        zoomAlvo = 17.5;
-        pitchAlvo = 62;
+        alvo = perfil.destaque;
     } else if (diffAngulo > 25) {
-        zoomAlvo = 17.1;
-        pitchAlvo = 60;
-    } else {
-        zoomAlvo = 16.5;
-        pitchAlvo = 55;
+        alvo = perfil.curvaForte;
+    } else if (diffAngulo > 10) {
+        alvo = perfil.curvaLeve;
     }
+
+    let zoomAlvo = alvo.zoom;
+    const distanciaTotalKm = Number(contexto.distanciaTotalKm) || 0;
+    if (distanciaTotalKm >= perfil.trechoLongoKm) {
+        zoomAlvo += perfil.ajusteLongo;
+    }
+
+    zoomAlvo = Math.max(CONFIG_ZOOM_AUTO.zoomMin, Math.min(CONFIG_ZOOM_AUTO.zoomMax, zoomAlvo));
+    const pitchAlvo = Math.max(35, Math.min(68, alvo.pitch));
 
     return { zoom: zoomAlvo, pitch: pitchAlvo };
 }
@@ -1303,8 +1348,8 @@ $(document).on('click', '#btnIniciar', async function(e) {
     const duracaoSegundos = parseInt($('#selectTempoViagem').val(), 10) || 30;
     const fps = 30;
     const totalFrames = Math.max(1, duracaoSegundos * fps);
-    let zoomSuavizado = 16.8;
-    let pitchSuavizado = 58;
+    let zoomSuavizado = CONFIG_ZOOM_AUTO.zoomBase;
+    let pitchSuavizado = CONFIG_ZOOM_AUTO.pitchBase;
 
     const featuresDestaque = todosOsPontosDestaque.map(ponto => ({
         ponto,
@@ -1354,9 +1399,11 @@ $(document).on('click', '#btnIniciar', async function(e) {
             if (d <= 0.055) pontoDestaqueAtivo = item.ponto;
         }
 
-        const camAlvo = calcularCameraCinematografica(coordCurrent, bearing, bearingFuturo, menorDistDestaque);
-        zoomSuavizado += (camAlvo.zoom - zoomSuavizado) * 0.08;
-        pitchSuavizado += (camAlvo.pitch - pitchSuavizado) * 0.08;
+        const camAlvo = calcularCameraCinematografica(coordCurrent, bearing, bearingFuturo, menorDistDestaque, {
+            distanciaTotalKm: distanceKm
+        });
+        zoomSuavizado += (camAlvo.zoom - zoomSuavizado) * CONFIG_ZOOM_AUTO.suavizacao;
+        pitchSuavizado += (camAlvo.pitch - pitchSuavizado) * CONFIG_ZOOM_AUTO.suavizacao;
 
         map.jumpTo({
             center: coordCurrent,
@@ -1545,8 +1592,8 @@ $(document).on('click', '#btnExportarVideo', async function(e) {
         const tamanhoBusConfig = parseInt($('#selectTamanhoCarro').val(), 10) || 52;
         const framesPausaPorDica = Math.max(1, Math.round(1.5 * fps));
 
-        let zoomSuavizado = 16.8;
-        let pitchSuavizado = 58;
+        let zoomSuavizado = CONFIG_ZOOM_AUTO.zoomBase;
+        let pitchSuavizado = CONFIG_ZOOM_AUTO.pitchBase;
         let frameVideoIndex = 0;
 
         const scaleX = videoWidth / Math.max(1, map.getContainer().clientWidth);
@@ -1601,9 +1648,11 @@ $(document).on('click', '#btnExportarVideo', async function(e) {
                 }
             }
 
-            const camAlvo = calcularCameraCinematografica(coordCurrent, bearing, bearingFuturo, menorDistDestaque);
-            zoomSuavizado += (camAlvo.zoom - zoomSuavizado) * 0.08;
-            pitchSuavizado += (camAlvo.pitch - pitchSuavizado) * 0.08;
+            const camAlvo = calcularCameraCinematografica(coordCurrent, bearing, bearingFuturo, menorDistDestaque, {
+                distanciaTotalKm: distanceKm
+            });
+            zoomSuavizado += (camAlvo.zoom - zoomSuavizado) * CONFIG_ZOOM_AUTO.suavizacao;
+            pitchSuavizado += (camAlvo.pitch - pitchSuavizado) * CONFIG_ZOOM_AUTO.suavizacao;
 
             map.jumpTo({
                 center: coordCurrent,
